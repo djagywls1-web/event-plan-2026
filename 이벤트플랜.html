@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>커머스 이벤트 플랜 2026</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background: #f1f5f9; color: #1e293b; min-height: 100vh; }
+
+/* Header */
+.header { background: #1e293b; color: white; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.25); }
+.header-title { font-size: 17px; font-weight: 700; letter-spacing: -0.5px; }
+.header-title span { color: #60a5fa; }
+.header-right { display: flex; align-items: center; gap: 10px; }
+.admin-btn { padding: 6px 14px; border-radius: 6px; border: 1px solid #475569; background: transparent; color: #94a3b8; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+.admin-btn.active { background: #3b82f6; border-color: #3b82f6; color: white; }
+.admin-btn:hover { border-color: #60a5fa; color: #60a5fa; }
+.export-btn { padding: 6px 12px; border-radius: 6px; border: 1px solid #475569; background: transparent; color: #94a3b8; font-size: 13px; cursor: pointer; }
+.export-btn:hover { border-color: #60a5fa; color: #60a5fa; }
+
+/* Month tabs */
+.month-tabs { background: white; border-bottom: 1px solid #e2e8f0; padding: 0 24px; display: flex; gap: 0; overflow-x: auto; scrollbar-width: none; }
+.month-tabs::-webkit-scrollbar { display: none; }
+.month-tab { padding: 12px 18px; font-size: 14px; font-weight: 500; color: #64748b; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; transition: all 0.15s; user-select: none; }
+.month-tab:hover { color: #2563eb; }
+.month-tab.active { color: #2563eb; border-bottom-color: #2563eb; font-weight: 700; }
+.month-tab .cnt { font-size: 11px; color: #cbd5e1; margin-left: 3px; }
+.month-tab.active .cnt { color: #93c5fd; }
+
+/* Summary bar */
+.summary-bar { background: white; border-bottom: 1px solid #e2e8f0; padding: 8px 24px; display: flex; gap: 20px; flex-wrap: wrap; }
+.summary-item { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.summary-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.summary-label { color: #94a3b8; }
+.summary-value { font-weight: 700; color: #1e293b; }
+
+/* Toolbar */
+.toolbar { padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.channel-filters { display: flex; flex-wrap: wrap; gap: 7px; }
+.filter-btn { padding: 5px 12px; border-radius: 20px; border: 1.5px solid; font-size: 12px; cursor: pointer; transition: all 0.15s; background: white; font-weight: 500; }
+.toolbar-right { display: flex; align-items: center; gap: 8px; }
+.add-btn { padding: 8px 16px; background: #2563eb; color: white; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; display: none; transition: background 0.15s; }
+.add-btn:hover { background: #1d4ed8; }
+.add-btn.visible { display: block; }
+.view-toggle { display: flex; gap: 3px; }
+.view-btn { width: 30px; height: 30px; border-radius: 6px; border: 1.5px solid #e2e8f0; background: white; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #94a3b8; transition: all 0.15s; }
+.view-btn.active { background: #eff6ff; border-color: #3b82f6; color: #2563eb; }
+
+/* Content */
+.content { padding: 0 24px 60px; }
+
+/* Card view */
+.channel-section { margin-bottom: 28px; }
+.channel-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.channel-label { font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 20px; color: white; }
+.channel-count { font-size: 12px; color: #94a3b8; }
+.event-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+
+.event-card { background: white; border-radius: 12px; padding: 14px 16px; border-left: 4px solid; box-shadow: 0 1px 3px rgba(0,0,0,0.07); cursor: pointer; transition: all 0.15s; position: relative; }
+.event-card:hover { box-shadow: 0 4px 14px rgba(0,0,0,0.13); transform: translateY(-2px); }
+.event-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+.event-name { font-size: 14px; font-weight: 600; line-height: 1.4; flex: 1; }
+.status-badge { font-size: 11px; padding: 2px 8px; border-radius: 20px; white-space: nowrap; font-weight: 600; flex-shrink: 0; }
+.status-planned { background: #eff6ff; color: #2563eb; }
+.status-ongoing { background: #f0fdf4; color: #16a34a; }
+.status-completed { background: #f8fafc; color: #94a3b8; }
+.event-date { font-size: 11px; color: #94a3b8; margin-bottom: 7px; }
+.event-content-preview { font-size: 12px; color: #475569; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card-actions { display: none; position: absolute; top: 10px; right: 10px; gap: 5px; }
+.admin-mode .card-actions { display: flex; }
+.card-action-btn { width: 26px; height: 26px; border-radius: 5px; border: none; cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+.edit-btn-card { background: #eff6ff; color: #2563eb; }
+.delete-btn-card { background: #fef2f2; color: #dc2626; }
+.edit-btn-card:hover { background: #dbeafe; }
+.delete-btn-card:hover { background: #fee2e2; }
+
+/* Table view */
+.table-wrap { overflow-x: auto; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.event-table { width: 100%; border-collapse: collapse; background: white; font-size: 13px; min-width: 700px; }
+.event-table th { background: #f8fafc; padding: 10px 14px; text-align: left; font-weight: 600; color: #64748b; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
+.event-table td { padding: 10px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+.event-table tr:last-child td { border-bottom: none; }
+.event-table tbody tr:hover td { background: #f8fafc; cursor: pointer; }
+.channel-chip { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; color: white; }
+.tbl-action { display: flex; gap: 5px; }
+.tbl-btn { padding: 3px 8px; border-radius: 5px; cursor: pointer; font-size: 12px; border: 1px solid; }
+
+/* Timeline */
+.timeline-wrap { background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); overflow: hidden; }
+.tl-legend { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; padding: 10px 16px; border-bottom: 1px solid #f1f5f9; background: #fafafa; }
+.tl-legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #64748b; }
+.tl-scroll { overflow-x: auto; }
+.tl-inner { min-width: max-content; padding-bottom: 8px; }
+.tl-header-row { display: flex; border-bottom: 2px solid #e2e8f0; background: #f8fafc; }
+.tl-label-header { background: #f8fafc; display: flex; align-items: center; padding: 0 12px; font-size: 11px; font-weight: 700; color: #94a3b8; letter-spacing: 0.5px; text-transform: uppercase; }
+.tl-day { display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; color: #94a3b8; height: 36px; flex-shrink: 0; }
+.tl-day.weekend { color: #fca5a5; }
+.tl-day.today-col { color: #2563eb; font-weight: 800; }
+.tl-row { display: flex; align-items: center; border-bottom: 1px solid #f8fafc; }
+.tl-row:last-child { border-bottom: none; }
+.tl-row:hover .tl-cell { background: #fafcff; }
+.tl-label-cell { display: flex; align-items: center; gap: 6px; padding: 6px 12px; flex-shrink: 0; overflow: hidden; border-right: 1px solid #e2e8f0; background: white; }
+.tl-event-name { font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; color: #1e293b; }
+.tl-event-name:hover { color: #2563eb; text-decoration: underline; }
+.tl-cells { position: relative; display: flex; }
+.tl-cell { flex-shrink: 0; border-right: 1px solid #f1f5f9; }
+.tl-cell.weekend { background: #fef9f9; }
+.tl-cell.today-col { background: #eff6ff; }
+.tl-bar { position: absolute; border-radius: 5px; display: flex; align-items: center; padding: 0 8px; cursor: pointer; z-index: 2; top: 50%; transform: translateY(-50%); box-shadow: 0 1px 3px rgba(0,0,0,0.15); transition: filter 0.15s; }
+.tl-bar:hover { filter: brightness(1.1); }
+.tl-bar-text { font-size: 11px; color: white; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl-design-marker { position: absolute; z-index: 4; display: flex; flex-direction: column; align-items: center; top: 2px; pointer-events: auto; }
+.tl-design-flag { background: #f59e0b; color: white; font-size: 9px; font-weight: 700; padding: 2px 4px; border-radius: 3px; white-space: nowrap; line-height: 1.4; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+.tl-design-stem { width: 2px; background: #f59e0b; flex: 1; }
+.tl-today-line { position: absolute; top: 0; bottom: 0; width: 2px; background: #3b82f6; opacity: 0.6; z-index: 3; pointer-events: none; border-radius: 1px; }
+
+/* Empty state */
+.empty-state { text-align: center; padding: 80px 20px; color: #94a3b8; }
+.empty-state-icon { font-size: 48px; margin-bottom: 14px; }
+.empty-state-text { font-size: 15px; line-height: 1.8; }
+
+/* Modal */
+.modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 16px; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal { background: white; border-radius: 16px; width: 100%; max-width: 580px; max-height: 92vh; overflow-y: auto; transform: translateY(16px); transition: transform 0.2s; }
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-header { padding: 18px 22px 14px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: white; z-index: 1; border-radius: 16px 16px 0 0; }
+.modal-title { font-size: 16px; font-weight: 700; }
+.modal-close { width: 30px; height: 30px; border-radius: 7px; border: none; background: #f1f5f9; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; color: #64748b; }
+.modal-close:hover { background: #e2e8f0; }
+.modal-body { padding: 18px 22px; }
+.modal-footer { padding: 14px 22px 18px; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 8px; position: sticky; bottom: 0; background: white; border-radius: 0 0 16px 16px; }
+
+/* Form */
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-group { margin-bottom: 14px; }
+.form-label { font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 5px; display: block; }
+.form-label.req::after { content: ' *'; color: #ef4444; }
+.form-input, .form-select, .form-textarea { width: 100%; padding: 8px 11px; border: 1.5px solid #e2e8f0; border-radius: 7px; font-size: 13px; font-family: inherit; color: #1e293b; transition: border-color 0.15s; background: white; }
+.form-input:focus, .form-select:focus, .form-textarea:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+.form-textarea { resize: vertical; min-height: 90px; }
+.form-section-title { font-size: 12px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.8px; margin: 18px 0 12px; padding-bottom: 6px; border-bottom: 1px solid #f1f5f9; }
+.btn-cancel { padding: 8px 16px; border-radius: 7px; border: 1.5px solid #e2e8f0; background: white; font-size: 13px; cursor: pointer; color: #64748b; }
+.btn-cancel:hover { background: #f8fafc; }
+.btn-save { padding: 8px 18px; border-radius: 7px; border: none; background: #2563eb; color: white; font-size: 13px; font-weight: 600; cursor: pointer; }
+.btn-save:hover { background: #1d4ed8; }
+.btn-danger { padding: 8px 14px; border-radius: 7px; border: none; background: #fef2f2; color: #dc2626; font-size: 13px; cursor: pointer; margin-right: auto; }
+.btn-danger:hover { background: #fee2e2; }
+
+/* Detail */
+.detail-section { margin-bottom: 14px; }
+.detail-label { font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+.detail-value { font-size: 14px; color: #1e293b; line-height: 1.65; }
+.detail-header-info { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid #f1f5f9; }
+
+/* PW modal */
+.pw-modal { max-width: 340px; }
+.pw-modal .modal-body { text-align: center; padding: 28px 24px; }
+.pw-icon { font-size: 36px; margin-bottom: 10px; }
+.pw-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.pw-desc { font-size: 13px; color: #94a3b8; margin-bottom: 18px; line-height: 1.6; }
+.pw-input { width: 100%; padding: 10px 14px; border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: 16px; text-align: center; letter-spacing: 6px; }
+.pw-input:focus { outline: none; border-color: #3b82f6; }
+.pw-error { font-size: 12px; color: #ef4444; margin-top: 8px; display: none; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 580px) {
+  .form-row { grid-template-columns: 1fr; }
+  .event-grid { grid-template-columns: 1fr; }
+  .toolbar { gap: 8px; }
+  .header-title { font-size: 15px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Loading overlay -->
+<div id="loadingOverlay" style="display:none;position:fixed;inset:0;background:rgba(255,255,255,0.88);z-index:999;align-items:center;justify-content:center;flex-direction:column;gap:14px;">
+  <div style="width:38px;height:38px;border:3px solid #e2e8f0;border-top-color:#2563eb;border-radius:50%;animation:spin 0.75s linear infinite;"></div>
+  <div style="font-size:14px;color:#475569;font-weight:600;" id="loadingMsg">데이터를 불러오는 중...</div>
+</div>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-title">커머스 이벤트 플랜 <span>2026</span></div>
+  <div class="header-right">
+    <button class="export-btn" onclick="exportData()" title="JSON으로 백업">💾 백업</button>
+    <label class="export-btn" title="백업 불러오기" style="cursor:pointer;">
+      📂 불러오기<input type="file" accept=".json" style="display:none" onchange="importData(event)">
+    </label>
+    <button class="admin-btn" id="adminBtn" onclick="toggleAdmin()">🔐 관리자</button>
+  </div>
+</div>
+
+<!-- Month tabs -->
+<div class="month-tabs" id="monthTabs"></div>
+
+<!-- Summary bar -->
+<div class="summary-bar" id="summaryBar"></div>
+
+<!-- Toolbar -->
+<div class="toolbar">
+  <div class="channel-filters" id="channelFilters"></div>
+  <div class="toolbar-right">
+    <div class="view-toggle">
+      <button class="view-btn active" id="cardViewBtn" onclick="setView('card')" title="카드 뷰">⊞</button>
+      <button class="view-btn" id="tableViewBtn" onclick="setView('table')" title="테이블 뷰">☰</button>
+      <button class="view-btn" id="timelineViewBtn" onclick="setView('timeline')" title="타임라인 뷰">📅</button>
+      <button class="view-btn" id="calendarViewBtn" onclick="setView('calendar')" title="캘린더 뷰">🗓️</button>
+    </div>
+    <button class="add-btn" id="addBtn" onclick="openAddModal()">+ 이벤트 추가</button>
+  </div>
+</div>
+
+<!-- Content -->
+<div class="content" id="content"></div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="editModal" onclick="if(event.target===this)closeModal('editModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="editModalTitle">이벤트 추가</div>
+      <button class="modal-close" onclick="closeModal('editModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-section-title">기본 정보</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label req">채널</label>
+          <select class="form-select" id="fChannel"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label req">상태</label>
+          <select class="form-select" id="fStatus">
+            <option value="planned">예정</option>
+            <option value="ongoing">진행중</option>
+            <option value="completed">완료</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label req">이벤트명</label>
+        <input class="form-input" id="fName" type="text" placeholder="이벤트 이름을 입력하세요">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label req">시작일</label>
+          <input class="form-input" id="fStartDate" type="date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">종료일</label>
+          <input class="form-input" id="fEndDate" type="date">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">이벤트 내용</label>
+        <textarea class="form-textarea" id="fContent" placeholder="▷ 혜택 내용&#10;▷ 조건 및 대상"></textarea>
+      </div>
+
+      <div class="form-section-title">운영 정보</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">디자인 요청일</label>
+          <input class="form-input" id="fDesignDate" type="date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">바이럴 날짜</label>
+          <input class="form-input" id="fViralDate" type="date">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">바이럴 수</label>
+          <input class="form-input" id="fViralCount" type="text" placeholder="예: 3개">
+        </div>
+        <div class="form-group">
+          <label class="form-label">생산수량</label>
+          <input class="form-input" id="fProductionQty" type="text" placeholder="예: 500개">
+        </div>
+      </div>
+
+      <div class="form-section-title">성과 및 메모</div>
+      <div class="form-group">
+        <label class="form-label">체크사항 및 성과</label>
+        <textarea class="form-textarea" id="fCheck" placeholder="성과 수치, 특이사항 등" style="min-height:70px;"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">비고</label>
+        <input class="form-input" id="fMemo" type="text" placeholder="기타 메모">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('editModal')">취소</button>
+      <button class="btn-save" onclick="saveEvent()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="detailModal" onclick="if(event.target===this)closeModal('detailModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <div class="channel-chip" id="detailChannelChip" style="flex-shrink:0;"></div>
+        <div class="modal-title" id="detailTitle" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal('detailModal')">✕</button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+    <div class="modal-footer" id="detailFooter">
+      <button class="btn-cancel" onclick="closeModal('detailModal')">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Password Modal -->
+<div class="modal-overlay" id="pwModal" onclick="if(event.target===this)closeModal('pwModal')">
+  <div class="modal pw-modal">
+    <div class="modal-header">
+      <div class="modal-title">관리자 로그인</div>
+      <button class="modal-close" onclick="closeModal('pwModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="pw-icon">🔐</div>
+      <div class="pw-title">관리자 비밀번호 입력</div>
+      <div class="pw-desc">이벤트를 추가·수정·삭제하려면<br>관리자 권한이 필요합니다</div>
+      <input class="pw-input" id="pwInput" type="password" placeholder="••••" onkeydown="if(event.key==='Enter')checkPw()">
+      <div class="pw-error" id="pwError">비밀번호가 올바르지 않습니다</div>
+    </div>
+    <div class="modal-footer" style="justify-content:center;">
+      <button class="btn-cancel" onclick="closeModal('pwModal')">취소</button>
+      <button class="btn-save" onclick="checkPw()">확인</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// CONFIG — 비밀번호 변경 시 이 값을 수정하세요
+// ============================================================
+const ADMIN_PASSWORD = '1234';
+
+// ============================================================
+// ★ Google Apps Script 배포 URL을 아래에 붙여넣기 하세요
+// ============================================================
+const API_URL = 'https://script.google.com/macros/s/AKfycbxTNyV72b2i9sZcMfL58sBIhJiWpFW0wlBPP1OcsAjkvxq7RDrw9ZYfNJhUb10CPpps/exec';
+
+const CHANNELS = [
+  { name: '자사몰',   color: '#2563eb' },
+  { name: 'N스토어',  color: '#16a34a' },
+  { name: '키디키디', color: '#ea580c' },
+  { name: '보리보리', color: '#db2777' },
+  { name: 'SSG',      color: '#dc2626' },
+  { name: '카카오',   color: '#b45309' },
+  { name: '지점',     color: '#7c3aed' },
+  { name: '키즈노트', color: '#0891b2' },
+  { name: '쿠팡',     color: '#f97316' },
+  { name: '파인그룹', color: '#64748b' },
+  { name: '기타',     color: '#94a3b8' },
+];
+
+const STATUS = {
+  planned:   { label: '예정',   cls: 'status-planned' },
+  ongoing:   { label: '진행중', cls: 'status-ongoing' },
+  completed: { label: '완료',   cls: 'status-completed' },
+};
+
+const MONTHS = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+
+// ============================================================
+// STATE
+// ============================================================
+let isAdmin = false;
+let currentMonth = new Date().getMonth() + 1;
+let currentView = 'card';
+let filterChannel = 'all';
+let editingId = null;
+let events = [];
+
+// ============================================================
+// DATA
+// ============================================================
+function uid() { return Date.now().toString(36) + Math.random().toString(36).substr(2,6); }
+
+// ============================================================
+// DATA
+// ============================================================
+function uid() { return Date.now().toString(36) + Math.random().toString(36).substr(2,6); }
+
+const DATA_VERSION = '2';
+
+function showLoading(show, msg) {
+  const el = document.getElementById('loadingOverlay');
+  el.style.display = show ? 'flex' : 'none';
+  if (msg) document.getElementById('loadingMsg').textContent = msg;
+}
+
+async function loadData() {
+  if (!API_URL) {
+    // API URL 미설정 → localStorage 사용 (구버전 호환)
+    const ver = localStorage.getItem('commerce_events_ver');
+    const raw = localStorage.getItem('commerce_events_2026');
+    if (raw && ver === DATA_VERSION) { events = JSON.parse(raw); }
+    else {
+      events = getDefaultData();
+      localStorage.setItem('commerce_events_ver', DATA_VERSION);
+      localStorage.setItem('commerce_events_2026', JSON.stringify(events));
+    }
+    return;
+  }
+  showLoading(true, '데이터를 불러오는 중...');
+  try {
+    const res = await fetch(API_URL);
+    const data = await res.json();
+    if (Array.isArray(data) && data.length > 0) {
+      events = data;
+      localStorage.setItem('commerce_events_cache', JSON.stringify(events));
+    } else if (Array.isArray(data)) {
+      // 시트가 비어있으면 로컬 캐시 또는 기본 데이터 사용 후 시트에 업로드
+      const cache = localStorage.getItem('commerce_events_cache');
+      events = cache ? JSON.parse(cache) : getDefaultData();
+      postToSheet('replace_all', { events }); // 비동기로 업로드
+    } else {
+      throw new Error('잘못된 응답');
+    }
+  } catch(err) {
+    console.warn('API 오류, 로컬 캐시 사용:', err);
+    const cache = localStorage.getItem('commerce_events_cache');
+    if (cache) { events = JSON.parse(cache); }
+    else { events = getDefaultData(); }
+    setTimeout(() => alert('⚠️ 구글 시트 연결에 실패했습니다.\n로컬 캐시 데이터를 표시합니다.\nAPI URL을 확인해주세요.'), 100);
+  } finally {
+    showLoading(false);
+  }
+}
+
+async function postToSheet(action, payload) {
+  // 항상 로컬 캐시 업데이트
+  localStorage.setItem('commerce_events_cache', JSON.stringify(events));
+  if (!API_URL) {
+    localStorage.setItem('commerce_events_2026', JSON.stringify(events));
+    return;
+  }
+  try {
+    await fetch(API_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      body: JSON.stringify({ action, ...payload }),
+    });
+  } catch(err) {
+    console.error('시트 동기화 실패:', err);
+  }
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(events, null, 2)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `이벤트플랜_백업_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async function(ev) {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!Array.isArray(data)) throw new Error();
+      if (!confirm(`${data.length}개 이벤트를 불러옵니다.\n기존 데이터는 교체됩니다. 계속하시겠습니까?`)) return;
+      events = data;
+      renderAll();
+      showLoading(true, '시트에 업로드 중...');
+      await postToSheet('replace_all', { events: data });
+      showLoading(false);
+      alert('불러오기 완료!');
+    } catch { showLoading(false); alert('올바른 백업 파일이 아닙니다.'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function getDefaultData() {
+  const e = (month, channel, status, eventName, startDate, endDate, content, designDate, memo) =>
+    ({ id: uid(), month, channel, status, eventName, startDate, endDate: endDate||'', content: content||'', designDate: designDate||'', viralDate:'', viralCount:'', productionQty:'', check:'', memo: memo||'' });
+  return [
+    // ===== 1월 =====
+    e(1,'자사몰','completed','이유식카페 알림 혜택','2026-01-01','2026-01-31','▷ 첫 알림 혜택 : 이유식카페 전용 3,000원 이용권\n▷ 1월 전용 혜택 : 동결건조칩(사과·딸기) 1+1봉 (1인 1회 제한)','2026-12-20',''),
+    e(1,'자사몰','completed','새해 인사 팝업 소통 EVENT','2026-01-01','2026-01-10','▷ 댓글 작성 시 2,026P 적립 + 대댓글 작업','',''),
+    e(1,'자사몰','completed','멤버십 등급업! 챌린지','2026-01-02','2026-01-12','▷ 등급업 챌린지 기간 동안 적립금 무제한 2배 적립\n▷ level up 유도 프로모션 : 등급업 지원 쿠폰','2025-12-21',''),
+    e(1,'자사몰','completed','쑥쑥클레 김·김자반 출시 이벤트','2026-01-15','2026-01-31','▷ 오픈 특가 최대 52% 할인\n - 김 1box 4,600원(33%), 4box 15,900원(42%)','2026-01-03',''),
+    e(1,'자사몰','completed','키즈위크 한우솥밥vs심쿵부먹 특별전','2026-01-26','2026-01-31','▷ 한우솥밥 2번들 39,800원 / 5번들 88,500원 + 키즈식 30% 할인권','2026-01-14',''),
+    e(1,'자사몰','completed','2026 클레 생산 리뉴얼 WEEK','2026-01-15','2026-01-27','▷ 정기식단 사은 혜택 (검토 후 재결정)','2026-01-03',''),
+    e(1,'자사몰','completed','배도라지즙&엘더베리주스 윈터특가','2026-01-20','2026-01-30','▷ 윈터특가 : ~50%(4BOX) + 5,000원 할인(5만원 이상)\n▷ 리뷰 이벤트','2026-01-08',''),
+    e(1,'N스토어','completed','클레 라운지 프로모션','2026-01-01','2026-01-31','▷ 4주 : 10,000원 쿠폰 다운\n▷ 신년 댓글 이벤트 → 간식/퓨레 쿠폰 (3,000원)','','VIP 프로모션 연계'),
+    e(1,'N스토어','completed','신년 프로모션','2026-01-01','2026-01-11','','',''),
+    e(1,'N스토어','completed','키즈위크 (확정)','2026-01-12','2026-01-18','▷ 제안영역 : 단 하루 특가, 오늘의 브랜드, 카테고리 특가-쿠폰스킴\n▷ 1,000원 (1만원 이상, 최대 1천원)','2026-01-02',''),
+    e(1,'N스토어','completed','설+세일','2026-01-28','2026-02-12','▷ APP 전용\n▷ 매일 00시 1회 발급, 당일 23시 59분까지 사용 가능\n▷ 행사 참여 상품만 적용','2026-01-18',''),
+    e(1,'키디키디','completed','베이비페어','2026-01-05','2026-01-07','▷ 클레 상품권 10% 추가적립\n▷ 장바구니 5% (4만원 이상 최대 5천원) + 더블쿠폰 5%','',''),
+    e(1,'키디키디','completed','클레데이','2026-01-16','2026-01-19','▷ 클레 상품권 10% 추가적립\n▷ 장바구니 5% (4만원 이상 최대 5천원) + 더블쿠폰 5%','',''),
+    e(1,'키디키디','completed','원데이 브랜드데이 특가 (상품권)','2026-01-23','2026-01-23','▷ 장바구니 7% (최대 5천원)\n▷ 키디키디 3만원 이상 쿠폰','',''),
+    e(1,'키디키디','completed','한정특가 (상품권)','2026-01-28','2026-01-29','▷ 롤링배너 노출\n▷ 장바구니 7% (최대 5천원)','',''),
+    e(1,'카카오','completed','톡딜위크','2026-01-05','2026-01-12','▷ 키즈식(한우솥밥) + 과자류 + 퓨레 + 쥬스류\n▷ 최대 ~50% 할인 진행','',''),
+    e(1,'보리보리','completed','보리위크','2026-01-05','2026-01-09','▷ 장바구니 쿠폰\n 1) 5% (3만원 이상)\n 2) 7% (8만원 이상)\n 3) 9% (8만원 이상)','',''),
+    e(1,'보리보리','completed','주말특가','2026-01-13','2026-01-13','','',''),
+    e(1,'보리보리','completed','주말특가','2026-01-17','2026-01-18','기존 시안 재활용','',''),
+    e(1,'보리보리','completed','보리보리 윈터 클리어런스','2026-01-19','2026-01-21','▷ 핫딜 탭 > 전체 6번째, 메인 스와이프 단독 노출 11번째\n▷ 카드혜택 포함','',''),
+    e(1,'보리보리','completed','워너비+주말특가+에프터세일','2026-01-23','2026-01-28','','',''),
+    e(1,'SSG','completed','쓱-특가 (확정)','2026-01-12','2026-01-18','▷ 주 2회 오픈(월~수, 목~일)\n▷ 이유식 5~10% 할인','',''),
+    e(1,'키즈노트','completed','타임세일 (확정)','2026-01-12','2026-01-16','','',''),
+    e(1,'지점','completed','중동점 리턴데이','2026-01-02','2026-01-02','▷ 참여 대상 : 매장 리턴데이 이용 고객 중 자사몰 회원가입 고객 한정','',''),
+    e(1,'지점','completed','대전점 사은행사','2026-01-16','2026-01-18','▷ 아동 20/40/60만원 7% 공동 사은 진행','',''),
+    e(1,'지점','completed','관악 고별전','2026-01-15','2026-01-31','','',''),
+    e(1,'지점','completed','중동점 리턴데이 사전 접수','2026-01-24','2026-01-25','','',''),
+
+    // ===== 2월 =====
+    e(2,'자사몰','completed','리뷰 이벤트','2026-02-01','2026-02-28','▷ 일반상품 구매페이지 띠배너 추가','2026-01-20','일반상품 구매페이지_띠배너 추가'),
+    e(2,'자사몰','completed','과일칩 2차 판매','2026-02-02','2026-02-12','▷ 1차 완판 → 2차 판매\n▷ 구정 이후 출고 안내 필요','2026-01-21','구정 이후 출고 안내 필요'),
+    e(2,'자사몰','completed','설 맞이 이벤트','2026-02-05','2026-02-19','','2026-01-24',''),
+    e(2,'자사몰','completed','실온이유식 4종 출시 이벤트','2026-02-05','2026-02-25','▷ 신제품 출시 특가','2026-01-24',''),
+    e(2,'자사몰','completed','영양제 4종 출시 이벤트','2026-02-10','2026-02-20','▷ 신제품 영양제 출시 특가','2026-01-29',''),
+    e(2,'자사몰','completed','화수목금 마켓!','2026-02-24','2026-02-27','▷ 진행 취소','2026-02-12',''),
+    e(2,'자사몰','completed','신제품 스틱 2종 출시 이벤트','2026-02-19','2026-03-03','▷ 출고일 2/11 이후 조정','2026-02-07','출고일 2/11 이후 조정'),
+    e(2,'N스토어','completed','클레 라운지','2026-02-01','2026-02-28','','',''),
+    e(2,'N스토어','completed','키즈위크 (육아템의 모든것)','2026-02-23','2026-03-01','▷ 검토 후 진행','2026-02-13','검토 후 진행'),
+    e(2,'N스토어','completed','신제품 보리차 출시 LIVE','2026-03-09','2026-03-10','▷ N스토어 일반상품 함께 운영\n▷ 2026-02-20 사전 노출','','N스토어 일반상품 함께 운영, 사전노출 2/20'),
+    e(2,'키디키디','completed','베이비페어','2026-02-02','2026-02-04','','2026-01-23',''),
+    e(2,'키디키디','completed','주말특가','2026-02-13','2026-02-15','','2026-02-03',''),
+    e(2,'키디키디','completed','주말특가','2026-02-20','2026-02-22','','2026-02-10',''),
+    e(2,'보리보리','completed','보리보리 워너비','2026-02-02','2026-02-08','','2026-01-23',''),
+    e(2,'보리보리','completed','설 연휴 프로모션 (미진행)','2026-02-13','2026-02-18','▷ 미진행','2026-02-03','미진행'),
+    e(2,'보리보리','completed','보리위크 (미진행)','2026-02-20','2026-02-22','▷ 디자인 요청서 삭제','2026-02-10','미진행, 디자인 요청서 삭제'),
+    e(2,'보리보리','completed','보리위크 애프터세일','2026-02-23','2026-02-26','','2026-02-13',''),
+    e(2,'SSG','completed','쓱-특가 + 정기식단 5~10% 할인','2026-02-02','2026-02-08','','2026-01-23',''),
+    e(2,'카카오','completed','베이비·키즈페어','2026-02-23','2026-03-02','','2026-02-13',''),
+    e(2,'카카오','completed','카카오톡딜','2026-02-28','2026-03-01','','2026-02-18',''),
+    e(2,'키즈노트','completed','신학기/설날 연합 기획전','2026-02-02','2026-02-06','','2026-01-23',''),
+    e(2,'키즈노트','completed','키즈노트 타임세일','2026-02-23','2026-02-27','','2026-02-13',''),
+    e(2,'지점','completed','이유식카페 알림 혜택 (김 3+1, 교차가능)','2026-02-01','2026-02-28','▷ 김 3+1 (교차 가능)','',''),
+    e(2,'지점','completed','6+1병 + 정기식단 유산균 증정','2026-02-01','2026-02-01','▷ 6+1병\n▷ 정기식단 1주 유산균 증정\n▷ 4주 +3세트 or 유산균 택1','',''),
+    e(2,'지점','completed','대전점 사은행사','2026-02-06','2026-02-08','','',''),
+    e(2,'지점','completed','소단위 픽업 이벤트 (30병)','2026-02-25','2026-02-25','','',''),
+    e(2,'지점','completed','중동점 리턴데이','2026-02-24','2026-02-24','','',''),
+    e(2,'지점','completed','(연휴대비) 주말특가','2026-02-27','2026-03-02','','',''),
+    e(2,'지점','completed','중동점 킨더유니버스 페어 연계 사은행사','2026-02-26','2026-03-02','','',''),
+    e(2,'지점','completed','잠실점 사은행사','2026-02-27','2026-03-02','','',''),
+
+    // ===== 3월 =====
+    e(3,'자사몰','completed','리뷰이벤트','2026-03-01','2026-03-31','','2026-02-17',''),
+    e(3,'자사몰','completed','클레 키즈 ALL데이 / 소고기&메추리알 장조림 출시 EVENT','2026-03-04','2026-03-14','▷ 바이럴 6회\n▷ 3/3, 3/4, 3/6, 3/10, 3/12 진행','2026-02-20',''),
+    e(3,'자사몰','completed','신제품 보리차 출시 EVENT','2026-03-13','2026-03-23','▷ 오픈 특가 34% 할인\n▷ 클레 베버리지 특가 (배도라지/엘더베리 ~50%)','2026-02-27',''),
+    e(3,'자사몰','completed','설레는 봄, 할인해 봄 (LIVE)','2026-03-16','2026-03-25','▷ 바이럴 11회\n▷ 라이브 진행','2026-02-27',''),
+    e(3,'자사몰','completed','퓨레 파티 (100g 용량 리뉴얼)','2026-03-20','2026-03-31','▷ 바이럴 5회\n▷ 3/20, 3/24, 3/27, 3/30, 3/31','2026-03-05',''),
+    e(3,'자사몰','completed','가자미 신제품 출시','2026-03-25','2026-04-10','▷ 대구살 → 가자미 변경','',''),
+    e(3,'자사몰','completed','클레페이 등록 혜택 3,000원 지급','2026-03-31','2026-03-31','','',''),
+    e(3,'N스토어','completed','클레 라운지','2026-03-01','2026-03-31','','',''),
+    e(3,'N스토어','completed','네이버 라이프 위크','2026-03-02','2026-03-08','','',''),
+    e(3,'N스토어','completed','신제품 보리차 출시 LIVE','2026-03-09','2026-03-10','▷ N스토어 일반상품 함께 운영\n▷ 라이브 방송','',''),
+    e(3,'N스토어','completed','보리차 연계 이벤트 (N스토어)','2026-03-13','2026-03-23','▷ 1) 오픈 특가 34% 할인','',''),
+    e(3,'N스토어','completed','설레는 봄 LIVE 전용 (3/18)','2026-03-16','2026-03-25','▷ 라이브 1시간 전용 3/18\n▷ 바이럴: 3/20, 3/20, 3/23, 3/24, 3/25','',''),
+    e(3,'키디키디','completed','3월 베이비페어','2026-03-02','2026-03-04','▷ 상품권 & 일반상품 진행','2026-02-15',''),
+    e(3,'키디키디','completed','주말특가 (상품권)','2026-03-13','2026-03-15','','2026-02-26',''),
+    e(3,'키디키디','completed','원데이 특가 (상품권)','2026-03-21','2026-03-21','','2026-03-04',''),
+    e(3,'키디키디','completed','주말특가 (상품권)','2026-03-27','2026-03-29','','2026-03-10',''),
+    e(3,'보리보리','completed','보리위크 전사행사 (워너비 메인 3/10 확정)','2026-03-09','2026-03-13','▷ 메인 페이지 워너비 구좌','2026-02-22',''),
+    e(3,'보리보리','completed','이유식 연합 (워너비 메인 이유식 3+1)','2026-03-17','2026-03-18','','2026-02-27',''),
+    e(3,'보리보리','completed','보리위크 애프터세일 / 이유식 연합위크','2026-03-23','2026-03-29','▷ 플래시배너, 상품권 판매 필요 → 행사 취소','','행사취소'),
+    e(3,'SSG','completed','쓱-특가','2026-03-23','2026-03-29','','2026-03-06',''),
+    e(3,'카카오','completed','자체 톡딜','2026-03-30','2026-04-02','▷ 일반상품 / 3/30 17:00 ~ 4/2 24:00','2026-03-13',''),
+    e(3,'지점','completed','이유식카페 알림 혜택 (스노우스틱 2종 1+1)','2026-03-01','2026-03-31','▷ 스노우스틱 2종 1+1','2026-02-13',''),
+    e(3,'지점','completed','중동·광명 리턴데이','2026-03-01','2026-03-01','','',''),
+    e(3,'지점','completed','신제품 출시 연계 지점 행사','2026-03-04','2026-03-20','','2026-02-20',''),
+    e(3,'지점','completed','롯데 중동점 인조이클레 X 유니클로 프로모션','2026-03-06','2026-03-29','','',''),
+    e(3,'지점','completed','대전점 사은행사','2026-03-12','2026-03-15','','',''),
+    e(3,'지점','completed','설레는 봄 - 정기식단 더드림','2026-03-16','2026-03-25','▷ 정기식단 4/8주 최대 6세트 더드림\n▷ 3/18 19:00 ~ 23:59 주문 시 적용','2026-02-27',''),
+    e(3,'지점','completed','강남점 리뉴얼 오픈 1주년','2026-03-20','2026-03-26','','',''),
+    e(3,'지점','completed','중동점·광명점 리턴데이','2026-03-24','2026-03-24','','2026-03-14',''),
+    e(3,'지점','completed','갤러리아 명품관(압구정) 이유식 판매 시작','2026-03-31','2026-03-31','▷ 무인 운영','',''),
+
+    // ===== 4월 =====
+    e(4,'N스토어','ongoing','클레 라운지','2026-04-01','2026-04-30','▷ 정기2주 쿠폰\n▷ 댓글이벤트 - 장조림 초성퀴즈','2026-03-20','일반상품 구매페이지_띠배너 추가'),
+    e(4,'N스토어','completed','라이프위크','2026-04-06','2026-04-12','▷ 프로모션 확정 시 psd로 디자인요청 필요','',''),
+    e(4,'N스토어','planned','가정의달+세일','2026-04-20','2026-05-08','▷ 결과 대기중\n▷ 프로모션 확정 시 psd로 디자인요청 필요','',''),
+    e(4,'자사몰','ongoing','리뷰 이벤트','2026-04-01','2026-04-30','','','기존 시안 사용'),
+    e(4,'자사몰','ongoing','꽃놀이 전, 냠냠&튼튼 패키지','2026-04-03','2026-04-10','','2026-03-20',''),
+    e(4,'자사몰','planned','클레상품권 선물하기 오픈 \'친구야 같이 클레\'','2026-04-08','2026-04-15','▷ 신설 서비스','','신설 서비스'),
+    e(4,'자사몰','planned','4월 입맛 깨우는 바삭 한 끼 김/김자반 (출시 100일 기념)','2026-04-15','2026-04-24','','2026-04-03',''),
+    e(4,'자사몰','planned','클레키즈 신상공개 (사전예약)','2026-04-20','2026-04-30','','2026-04-06',''),
+    e(4,'자사몰','planned','5월 배송 휴무 안내','2026-04-24','2026-05-05','','2026-04-06',''),
+    e(4,'자사몰','planned','어린이날 \'더드림\'','2026-04-24','2026-05-05','▷ 어린이날 이벤트','2026-04-09',''),
+    e(4,'키디키디','completed','베이비페어 (상품권+일반상품)','2026-04-06','2026-04-08','','2026-03-25',''),
+    e(4,'키디키디','planned','주말특가 (상품권)','2026-04-17','2026-04-19','','2026-04-07',''),
+    e(4,'키디키디','planned','주말특가 (상품권)','2026-04-24','2026-04-26','','2026-04-14',''),
+    e(4,'키디키디','planned','원데이특가 (상품권)','2026-04-29','2026-04-29','','2026-04-19',''),
+    e(4,'보리보리','planned','어린이날 준비 전사행사 이유식 3+1','2026-04-20','2026-04-24','','2026-04-10',''),
+    e(4,'카카오','planned','자체톡딜','2026-04-27','2026-04-30','','2026-04-17',''),
+    e(4,'지점','ongoing','이유식카페 알림 혜택 (김&김자반 3+1)','2026-04-01','2026-04-30','▷ 김&김자반 3+1','2026-03-20',''),
+    e(4,'지점','completed','중동·광명 리턴데이','2026-04-01','2026-04-01','','',''),
+    e(4,'지점','planned','김포현대아울렛 팝업 행사 (4/17~4/23)','2026-04-15','2026-04-23','','2026-04-03',''),
+    e(4,'지점','planned','어린이날 정기식단 최대 +6세트','2026-04-24','2026-05-05','▷ 정기식단 최대 +6세트\n▷ 패키지식단 최대 +9세트','',''),
+    e(4,'지점','planned','이마트 검단점 오픈 (4/30)','2026-04-28','2026-05-10','','2026-04-13',''),
+  ];
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function chColor(name) {
+  const c = CHANNELS.find(c => c.name === name);
+  return c ? c.color : '#94a3b8';
+}
+
+function fmtDate(d) {
+  if (!d) return '';
+  return d.replace(/-/g, '.').replace(/^2026\./, '');
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function renderMonthTabs() {
+  document.getElementById('monthTabs').innerHTML = MONTHS.map((m, i) => {
+    const mn = i + 1;
+    const cnt = events.filter(e => e.month === mn).length;
+    return `<div class="month-tab ${mn===currentMonth?'active':''}" onclick="setMonth(${mn})">${m}<span class="cnt">${cnt||''}</span></div>`;
+  }).join('');
+}
+
+function renderSummaryBar() {
+  const mes = events.filter(e => e.month === currentMonth);
+  const s = { planned:0, ongoing:0, completed:0 };
+  mes.forEach(e => { if(s[e.status]!==undefined) s[e.status]++; });
+  const channels = [...new Set(mes.map(e => e.channel))].length;
+  document.getElementById('summaryBar').innerHTML = `
+    <div class="summary-item"><div class="summary-dot" style="background:#475569"></div><span class="summary-label">전체</span><span class="summary-value">${mes.length}건</span></div>
+    <div class="summary-item"><div class="summary-dot" style="background:#2563eb"></div><span class="summary-label">예정</span><span class="summary-value">${s.planned}</span></div>
+    <div class="summary-item"><div class="summary-dot" style="background:#16a34a"></div><span class="summary-label">진행중</span><span class="summary-value">${s.ongoing}</span></div>
+    <div class="summary-item"><div class="summary-dot" style="background:#94a3b8"></div><span class="summary-label">완료</span><span class="summary-value">${s.completed}</span></div>
+    <div class="summary-item" style="margin-left:auto;"><span class="summary-label">채널</span><span class="summary-value">${channels}개</span></div>
+  `;
+}
+
+function renderFilters() {
+  const mes = events.filter(e => e.month === currentMonth);
+  const used = [...new Set(mes.map(e => e.channel))];
+  const all = `<button class="filter-btn" style="border-color:#64748b;${filterChannel==='all'?'background:#64748b;color:white;':' color:#64748b;'}" onclick="setFilter('all')">전체</button>`;
+  const btns = used.map(ch => {
+    const color = chColor(ch);
+    const active = filterChannel === ch;
+    return `<button class="filter-btn" style="border-color:${color};color:${active?'white':color};${active?'background:'+color+';':''}" onclick="setFilter('${ch}')">${ch}</button>`;
+  }).join('');
+  document.getElementById('channelFilters').innerHTML = all + btns;
+}
+
+function renderContent() {
+  let mes = events.filter(e => e.month === currentMonth);
+  if (filterChannel !== 'all') mes = mes.filter(e => e.channel === filterChannel);
+
+  const el = document.getElementById('content');
+  if (!mes.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📭</div><div class="empty-state-text">${currentMonth}월 이벤트가 없습니다${isAdmin?'<br><br><button onclick="openAddModal()" style="padding:8px 20px;background:#2563eb;color:white;border:none;border-radius:8px;font-size:14px;cursor:pointer;font-weight:600;">+ 이벤트 추가</button>':''}</div></div>`;
+    return;
+  }
+  if (currentView === 'timeline')  { renderTimeline(el, mes);  return; }
+  if (currentView === 'calendar')  { renderCalendar(el, mes);  return; }
+  currentView === 'table' ? renderTable(el, mes) : renderCards(el, mes);
+}
+
+function renderCards(el, mes) {
+  const order = CHANNELS.map(c => c.name);
+  const groups = {};
+  mes.forEach(e => { (groups[e.channel] = groups[e.channel]||[]).push(e); });
+  const ordered = [...order.filter(n => groups[n]), ...Object.keys(groups).filter(n => !order.includes(n))];
+
+  el.innerHTML = ordered.map(ch => {
+    const color = chColor(ch);
+    return `<div class="channel-section">
+      <div class="channel-header">
+        <div class="channel-label" style="background:${color}">${ch}</div>
+        <div class="channel-count">${groups[ch].length}건</div>
+      </div>
+      <div class="event-grid">${groups[ch].map(e => cardHtml(e, color)).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+function cardHtml(e, color) {
+  const st = STATUS[e.status] || STATUS.planned;
+  const dateStr = e.endDate ? `${fmtDate(e.startDate)} ~ ${fmtDate(e.endDate)}` : fmtDate(e.startDate);
+  return `<div class="event-card" style="border-left-color:${color}" onclick="openDetail('${e.id}')">
+    <div class="event-card-top">
+      <div class="event-name">${e.eventName}</div>
+      <div class="status-badge ${st.cls}">${st.label}</div>
+    </div>
+    <div class="event-date">${dateStr}</div>
+    ${e.content ? `<div class="event-content-preview">${e.content.replace(/\n/g,' · ')}</div>` : ''}
+    <div class="card-actions">
+      <button class="card-action-btn edit-btn-card" onclick="event.stopPropagation();openEditModal('${e.id}')">✏️</button>
+      <button class="card-action-btn delete-btn-card" onclick="event.stopPropagation();confirmDelete('${e.id}')">🗑️</button>
+    </div>
+  </div>`;
+}
+
+function renderCalendar(el, mes) {
+  const year = 2026;
+  const todayStr = new Date().toDateString();
+  const DOW_LABELS = ['월','화','수','목','금','토','일'];
+
+  // Build calendar weeks (Mon-start)
+  const firstDay = new Date(year, currentMonth - 1, 1);
+  const lastDay  = new Date(year, currentMonth, 0);
+  const startOffset = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
+  const calStart = new Date(firstDay);
+  calStart.setDate(calStart.getDate() - startOffset);
+
+  const weeks = [];
+  const cur = new Date(calStart);
+  while (cur <= lastDay) {
+    const week = [];
+    for (let i = 0; i < 7; i++) { week.push(new Date(cur)); cur.setDate(cur.getDate() + 1); }
+    weeks.push(week);
+  }
+
+  // Group events by startDate (YYYY-MM-DD)
+  const byDay = {};
+  mes.forEach(e => {
+    const key = e.startDate.slice(0, 10);
+    (byDay[key] = byDay[key] || []).push(e);
+  });
+
+  const headerRow = `<div style="display:grid;grid-template-columns:repeat(7,1fr);background:#f8fafc;border-bottom:2px solid #e2e8f0;">
+    ${DOW_LABELS.map((d,i) => `<div style="text-align:center;padding:8px 0;font-size:12px;font-weight:700;color:${i===6?'#ef4444':i===5?'#ea580c':'#94a3b8'};">${d}</div>`).join('')}
+  </div>`;
+
+  const weekHtml = weeks.map(week => {
+    const dayCells = week.map((day, idx) => {
+      const inMonth = day.getMonth() + 1 === currentMonth;
+      const isToday = day.toDateString() === todayStr;
+      const isSun = idx === 6, isSat = idx === 5;
+      const key = `${year}-${String(day.getMonth()+1).padStart(2,'0')}-${String(day.getDate()).padStart(2,'0')}`;
+      const dayEvents = inMonth ? (byDay[key] || []) : [];
+
+      const bg = isToday ? '#eff6ff' : !inMonth ? '#f8fafc' : (isSat||isSun) ? '#fff9f9' : 'white';
+      const numColor = isToday ? 'white' : !inMonth ? '#cbd5e1' : isSun ? '#ef4444' : isSat ? '#ea580c' : '#374151';
+
+      const chips = dayEvents.map(e => {
+        const color = chColor(e.channel);
+        const endStr = e.endDate && e.endDate !== e.startDate ? ` ~ ${fmtDate(e.endDate)}` : '';
+        return `<div onclick="openDetail('${e.id}')" title="${e.channel} | ${e.eventName}${endStr}"
+          style="margin:1px 2px;padding:2px 5px;background:${color};border-radius:3px;font-size:11px;color:white;font-weight:600;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.5;">
+          ${e.eventName}
+        </div>`;
+      }).join('');
+
+      return `<div style="min-height:90px;border-right:1px solid #f1f5f9;background:${bg};padding:3px 0 4px;vertical-align:top;">
+        <div style="width:22px;height:22px;border-radius:50%;background:${isToday?'#2563eb':'transparent'};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:${isToday?'800':'500'};color:${numColor};margin:0 3px 2px;">${day.getDate()}</div>
+        ${chips}
+      </div>`;
+    }).join('');
+
+    return `<div style="display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid #e2e8f0;">
+      ${dayCells}
+    </div>`;
+  }).join('');
+
+  const usedChs = [...new Set(mes.map(e => e.channel))];
+  const legend = `<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:10px 14px;border-bottom:1px solid #f1f5f9;background:#fafafa;">
+    <span style="font-size:12px;font-weight:700;color:#475569;">채널</span>
+    ${usedChs.map(ch=>`<div style="display:flex;align-items:center;gap:4px;font-size:12px;color:#64748b;"><div style="width:10px;height:10px;background:${chColor(ch)};border-radius:2px;flex-shrink:0;"></div>${ch}</div>`).join('')}
+    <div style="margin-left:auto;font-size:12px;color:#94a3b8;">${mes.length}건 · 클릭 시 상세보기</div>
+  </div>`;
+
+  el.innerHTML = `<div style="background:white;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,0.08);overflow:hidden;">
+    ${legend}${headerRow}${weekHtml}
+  </div>`;
+}
+
+function renderTimeline(el, mes) {
+  const DAY_W = 34;       // px per day cell
+  const LABEL_W = 240;    // px for left label column
+  const ROW_H = 44;       // px per row
+  const BAR_H = 24;       // px bar height
+
+  const daysInMonth = new Date(2026, currentMonth, 0).getDate();
+  const today = new Date();
+  const todayDay = (today.getFullYear() === 2026 && today.getMonth() + 1 === currentMonth) ? today.getDate() : null;
+
+  // Sort by startDate, then by channel order
+  const channelOrder = CHANNELS.map(c => c.name);
+  const sorted = [...mes].sort((a, b) => {
+    const sd = a.startDate.localeCompare(b.startDate);
+    if (sd !== 0) return sd;
+    return channelOrder.indexOf(a.channel) - channelOrder.indexOf(b.channel);
+  });
+
+  // Helper: parse day from date string, returns null if different month
+  function dayInMonth(dateStr) {
+    if (!dateStr) return null;
+    const parts = dateStr.split('-');
+    if (parseInt(parts[1]) !== currentMonth) return null;
+    return parseInt(parts[2]);
+  }
+
+  // Day header cells
+  const dayHeaders = Array.from({ length: daysInMonth }, (_, i) => {
+    const d = i + 1;
+    const dow = new Date(2026, currentMonth - 1, d).getDay();
+    const isWeekend = dow === 0 || dow === 6;
+    const isToday = d === todayDay;
+    let cls = 'tl-day';
+    if (isWeekend) cls += ' weekend';
+    if (isToday) cls += ' today-col';
+    return `<div class="${cls}" style="width:${DAY_W}px;">${d}</div>`;
+  }).join('');
+
+  // Rows
+  const rows = sorted.map(e => {
+    const color = chColor(e.channel);
+    const st = STATUS[e.status] || STATUS.planned;
+
+    const startParts = e.startDate.split('-');
+    const startMon = parseInt(startParts[1]);
+    const startDay = parseInt(startParts[2]);
+    const endParts = e.endDate ? e.endDate.split('-') : startParts;
+    const endMon = parseInt(endParts[1]);
+    const endDay = parseInt(endParts[2]);
+
+    // Clip bar to current month
+    let barStart = startMon < currentMonth ? 1 : (startMon === currentMonth ? startDay : null);
+    let barEnd   = endMon > currentMonth   ? daysInMonth : (endMon === currentMonth ? endDay : (startMon === currentMonth ? startDay : null));
+    const hasBar = barStart !== null && barEnd !== null;
+
+    const barLeft  = hasBar ? (barStart - 1) * DAY_W + 2 : 0;
+    const barWidth = hasBar ? Math.max((barEnd - barStart + 1) * DAY_W - 4, DAY_W - 4) : 0;
+
+    // Design marker
+    const dDay = dayInMonth(e.designDate);
+    const designMarker = dDay ? `
+      <div class="tl-design-marker" style="left:${(dDay - 0.5) * DAY_W - 16}px; height:${ROW_H}px;">
+        <div class="tl-design-flag" title="디자인 요청일 ${e.designDate} — SB 완료 기한">D-Day<br>${dDay}일</div>
+        <div class="tl-design-stem" style="height:${ROW_H - 28}px;"></div>
+      </div>` : '';
+
+    // Today line
+    const todayLine = todayDay ? `<div class="tl-today-line" style="left:${(todayDay - 0.5) * DAY_W}px; height:${ROW_H}px;"></div>` : '';
+
+    // Day cells
+    const dayCells = Array.from({ length: daysInMonth }, (_, i) => {
+      const d = i + 1;
+      const dow = new Date(2026, currentMonth - 1, d).getDay();
+      const isWeekend = dow === 0 || dow === 6;
+      const isToday = d === todayDay;
+      let cls = 'tl-cell';
+      if (isWeekend) cls += ' weekend';
+      if (isToday) cls += ' today-col';
+      return `<div class="${cls}" style="width:${DAY_W}px;height:${ROW_H}px;"></div>`;
+    }).join('');
+
+    const barEl = hasBar ? `
+      <div class="tl-bar" style="left:${barLeft}px;width:${barWidth}px;height:${BAR_H}px;background:${color};" onclick="openDetail('${e.id}')" title="${e.eventName}&#10;${e.startDate}${e.endDate?' ~ '+e.endDate:''}">
+        <span class="tl-bar-text">${st.label}</span>
+      </div>` : '';
+
+    return `
+      <div class="tl-row">
+        <div class="tl-label-cell" style="width:${LABEL_W}px;height:${ROW_H}px;">
+          <span class="channel-chip" style="background:${color};font-size:11px;padding:2px 8px;flex-shrink:0;">${e.channel}</span>
+          <span class="tl-event-name" onclick="openDetail('${e.id}')" title="${e.eventName}">${e.eventName}</span>
+        </div>
+        <div class="tl-cells" style="position:relative;height:${ROW_H}px;">
+          ${dayCells}
+          ${todayLine}
+          ${barEl}
+          ${designMarker}
+        </div>
+      </div>`;
+  }).join('');
+
+  // Legend
+  const legendToday = todayDay ? `<div class="tl-legend-item"><div style="width:14px;height:14px;background:#3b82f6;border-radius:2px;opacity:0.6;"></div>오늘 (${currentMonth}/${todayDay})</div>` : '';
+
+  el.innerHTML = `
+    <div class="timeline-wrap">
+      <div class="tl-legend">
+        <span style="font-size:12px;font-weight:700;color:#475569;">범례</span>
+        <div class="tl-legend-item"><div style="width:28px;height:12px;background:#2563eb;border-radius:3px;"></div>이벤트 기간 (클릭 시 상세)</div>
+        <div class="tl-legend-item"><div style="background:#f59e0b;color:white;font-size:9px;font-weight:700;padding:2px 4px;border-radius:3px;">D-Day</div>디자인 요청일 (SB 완료 기한)</div>
+        ${legendToday}
+        <div class="tl-legend-item" style="margin-left:auto;font-size:11px;color:#94a3b8;">총 ${sorted.length}건</div>
+      </div>
+      <div class="tl-scroll">
+        <div class="tl-inner">
+          <div class="tl-header-row">
+            <div class="tl-label-header" style="width:${LABEL_W}px;height:36px;">채널 / 이벤트</div>
+            <div style="display:flex;">${dayHeaders}</div>
+          </div>
+          ${rows}
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderTable(el, mes) {
+  const sorted = [...mes].sort((a,b) => a.startDate.localeCompare(b.startDate));
+  el.innerHTML = `<div class="table-wrap"><table class="event-table">
+    <thead><tr>
+      <th>채널</th><th>이벤트명</th><th>기간</th><th>상태</th><th>디자인요청</th><th>내용</th>
+      ${isAdmin?'<th></th>':''}
+    </tr></thead>
+    <tbody>${sorted.map(e => {
+      const color = chColor(e.channel);
+      const st = STATUS[e.status] || STATUS.planned;
+      return `<tr onclick="openDetail('${e.id}')">
+        <td><span class="channel-chip" style="background:${color}">${e.channel}</span></td>
+        <td style="font-weight:600;">${e.eventName}</td>
+        <td style="font-size:12px;color:#64748b;white-space:nowrap;">${e.endDate ? fmtDate(e.startDate)+'<br>~'+fmtDate(e.endDate) : fmtDate(e.startDate)}</td>
+        <td><span class="status-badge ${st.cls}">${st.label}</span></td>
+        <td style="font-size:12px;color:#94a3b8;">${fmtDate(e.designDate)||'-'}</td>
+        <td style="font-size:12px;color:#475569;max-width:220px;">${e.content ? e.content.replace(/\n/g,' · ').substring(0,60)+(e.content.length>60?'…':'') : '-'}</td>
+        ${isAdmin?`<td onclick="event.stopPropagation()"><div class="tbl-action">
+          <button class="tbl-btn" style="border-color:#dbeafe;color:#2563eb;background:#eff6ff;" onclick="openEditModal('${e.id}')">수정</button>
+          <button class="tbl-btn" style="border-color:#fee2e2;color:#dc2626;background:#fef2f2;" onclick="confirmDelete('${e.id}')">삭제</button>
+        </div></td>`:''}
+      </tr>`;
+    }).join('')}</tbody>
+  </table></div>`;
+}
+
+function renderAll() {
+  renderMonthTabs();
+  renderSummaryBar();
+  renderFilters();
+  renderContent();
+  document.body.classList.toggle('admin-mode', isAdmin);
+  const btn = document.getElementById('adminBtn');
+  btn.classList.toggle('active', isAdmin);
+  btn.textContent = isAdmin ? '✅ 관리자 모드' : '🔐 관리자';
+  document.getElementById('addBtn').classList.toggle('visible', isAdmin);
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function setMonth(m) { currentMonth = m; filterChannel = 'all'; renderAll(); }
+function setFilter(ch) { filterChannel = ch; renderFilters(); renderContent(); }
+function setView(v) {
+  currentView = v;
+  document.getElementById('cardViewBtn').classList.toggle('active', v==='card');
+  document.getElementById('tableViewBtn').classList.toggle('active', v==='table');
+  document.getElementById('timelineViewBtn').classList.toggle('active', v==='timeline');
+  document.getElementById('calendarViewBtn').classList.toggle('active', v==='calendar');
+  renderContent();
+}
+
+// ============================================================
+// ADMIN AUTH
+// ============================================================
+function toggleAdmin() {
+  if (isAdmin) { isAdmin = false; renderAll(); return; }
+  openModal('pwModal');
+  setTimeout(() => document.getElementById('pwInput').focus(), 150);
+}
+
+function checkPw() {
+  if (document.getElementById('pwInput').value === ADMIN_PASSWORD) {
+    isAdmin = true;
+    document.getElementById('pwInput').value = '';
+    document.getElementById('pwError').style.display = 'none';
+    closeModal('pwModal');
+    renderAll();
+  } else {
+    document.getElementById('pwError').style.display = 'block';
+    document.getElementById('pwInput').value = '';
+    document.getElementById('pwInput').focus();
+  }
+}
+
+// ============================================================
+// MODALS
+// ============================================================
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function populateChannelSelect(selected) {
+  document.getElementById('fChannel').innerHTML =
+    CHANNELS.map(c => `<option value="${c.name}" ${c.name===selected?'selected':''}>${c.name}</option>`).join('');
+}
+
+function openAddModal() {
+  editingId = null;
+  document.getElementById('editModalTitle').textContent = '이벤트 추가';
+  populateChannelSelect('자사몰');
+  const pad = n => String(n).padStart(2,'0');
+  document.getElementById('fStartDate').value = `2026-${pad(currentMonth)}-01`;
+  ['fEndDate','fName','fContent','fDesignDate','fViralDate','fViralCount','fProductionQty','fCheck','fMemo']
+    .forEach(id => document.getElementById(id).value = '');
+  document.getElementById('fStatus').value = 'planned';
+  openModal('editModal');
+  setTimeout(() => document.getElementById('fName').focus(), 150);
+}
+
+function openEditModal(id) {
+  const e = events.find(ev => ev.id === id);
+  if (!e) return;
+  editingId = id;
+  document.getElementById('editModalTitle').textContent = '이벤트 수정';
+  populateChannelSelect(e.channel);
+  document.getElementById('fName').value        = e.eventName || '';
+  document.getElementById('fStartDate').value   = e.startDate || '';
+  document.getElementById('fEndDate').value     = e.endDate || '';
+  document.getElementById('fContent').value     = e.content || '';
+  document.getElementById('fDesignDate').value  = e.designDate || '';
+  document.getElementById('fViralDate').value   = e.viralDate || '';
+  document.getElementById('fViralCount').value  = e.viralCount || '';
+  document.getElementById('fProductionQty').value = e.productionQty || '';
+  document.getElementById('fCheck').value       = e.check || '';
+  document.getElementById('fMemo').value        = e.memo || '';
+  document.getElementById('fStatus').value      = e.status || 'planned';
+  closeModal('detailModal');
+  openModal('editModal');
+}
+
+async function saveEvent() {
+  const name = document.getElementById('fName').value.trim();
+  const start = document.getElementById('fStartDate').value;
+  if (!name) { alert('이벤트명을 입력해주세요.'); document.getElementById('fName').focus(); return; }
+  if (!start) { alert('시작일을 입력해주세요.'); return; }
+
+  const month = parseInt(start.split('-')[1]);
+  const data = {
+    channel: document.getElementById('fChannel').value,
+    month, eventName: name,
+    startDate: start,
+    endDate:        document.getElementById('fEndDate').value,
+    content:        document.getElementById('fContent').value,
+    designDate:     document.getElementById('fDesignDate').value,
+    viralDate:      document.getElementById('fViralDate').value,
+    viralCount:     document.getElementById('fViralCount').value,
+    productionQty:  document.getElementById('fProductionQty').value,
+    check:          document.getElementById('fCheck').value,
+    memo:           document.getElementById('fMemo').value,
+    status:         document.getElementById('fStatus').value,
+  };
+
+  let targetEvent;
+  if (editingId) {
+    const idx = events.findIndex(e => e.id === editingId);
+    if (idx !== -1) { events[idx] = { ...events[idx], ...data }; targetEvent = events[idx]; }
+  } else {
+    targetEvent = { id: uid(), ...data };
+    events.push(targetEvent);
+  }
+  closeModal('editModal');
+  currentMonth = month;
+  renderAll();
+  await postToSheet('upsert', { event: targetEvent });
+}
+
+async function confirmDelete(id) {
+  if (!confirm('이 이벤트를 삭제하시겠습니까?')) return;
+  events = events.filter(e => e.id !== id);
+  closeModal('detailModal');
+  renderAll();
+  await postToSheet('delete', { id });
+}
+
+function openDetail(id) {
+  const e = events.find(ev => ev.id === id);
+  if (!e) return;
+  const color = chColor(e.channel);
+  const st = STATUS[e.status] || STATUS.planned;
+
+  document.getElementById('detailChannelChip').textContent = e.channel;
+  document.getElementById('detailChannelChip').style.background = color;
+  document.getElementById('detailTitle').textContent = e.eventName;
+
+  const row = (label, val, raw) => val ? `<div class="detail-section"><div class="detail-label">${label}</div><div class="detail-value">${raw||val}</div></div>` : '';
+
+  document.getElementById('detailBody').innerHTML = `
+    <div class="detail-header-info">
+      <span class="status-badge ${st.cls}">${st.label}</span>
+      <span style="font-size:13px;color:#64748b;">${e.endDate ? fmtDate(e.startDate)+' ~ '+fmtDate(e.endDate) : fmtDate(e.startDate)}</span>
+    </div>
+    ${row('이벤트 내용', e.content, e.content ? e.content.replace(/\n/g,'<br>') : '')}
+    ${row('디자인 요청일', e.designDate)}
+    ${row('바이럴', [e.viralCount, fmtDate(e.viralDate)].filter(Boolean).join(' / '))}
+    ${row('생산수량', e.productionQty)}
+    ${row('체크사항 및 성과', e.check, e.check ? e.check.replace(/\n/g,'<br>') : '')}
+    ${row('비고', e.memo)}
+  ` || '<div style="color:#94a3b8;font-size:13px;padding:8px 0;">등록된 내용이 없습니다.</div>';
+
+  const footer = document.getElementById('detailFooter');
+  footer.innerHTML = isAdmin
+    ? `<button class="btn-danger" onclick="confirmDelete('${e.id}')">삭제</button>
+       <button class="btn-cancel" onclick="closeModal('detailModal')">닫기</button>
+       <button class="btn-save" onclick="openEditModal('${e.id}')">수정하기</button>`
+    : `<button class="btn-cancel" onclick="closeModal('detailModal')">닫기</button>`;
+
+  openModal('detailModal');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+(async function() {
+  await loadData();
+  currentMonth = new Date().getMonth() + 1;
+  renderAll();
+  // 30초마다 자동 새로고침 (다른 팀원 변경사항 반영)
+  if (API_URL) {
+    setInterval(async () => {
+      if (document.hidden) return;
+      await loadData();
+      renderAll();
+    }, 30000);
+  }
+})();
+</script>
+</body>
+</html>
